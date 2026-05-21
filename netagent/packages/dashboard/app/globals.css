@@ -1,0 +1,141 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* ─── Backgrounds ──────────────────────────────────────────── */
+  --na-base: #0B0B0D;
+  --na-elevated: #111116;
+  --na-surface: #16161C;
+  --na-overlay: #1C1C25;
+  --na-subtle: #1E1E28;
+
+  /* ─── Borders ──────────────────────────────────────────────── */
+  --na-border-faint: #1A1A24;
+  --na-border-default: #262636;
+  --na-border-strong: #363650;
+
+  /* ─── Text ─────────────────────────────────────────────────── */
+  --na-text-primary: #F0F0F6;
+  --na-text-secondary: #8080A0;
+  --na-text-muted: #404060;
+  --na-text-code: #A8E6CF;
+
+  /* ─── Accent ───────────────────────────────────────────────── */
+  --na-accent-bright: #22D3EE;
+  --na-accent-default: #0891B2;
+  --na-accent-dim: #164E63;
+
+  /* ─── Status ───────────────────────────────────────────────── */
+  --na-online: #10B981;
+  --na-warn: #F59E0B;
+  --na-offline: #F43F5E;
+  --na-pending: #8B5CF6;
+
+  /* ─── RGB channel values (for rgba() usage in JS/CSS) ──────── */
+  --na-accent-bright-rgb: 34, 211, 238;
+  --na-online-rgb: 16, 185, 129;
+  --na-offline-rgb: 244, 63, 94;
+  --na-warn-rgb: 245, 158, 11;
+
+  /* ─── Sidebar ──────────────────────────────────────────────── */
+  --sidebar-width: 220px;
+  --sidebar-collapsed-width: 56px;
+  --topbar-height: 48px;
+}
+
+body {
+  background-color: var(--na-base);
+  color: var(--na-text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ─── Scrollbar ────────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--na-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--na-border-default);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--na-border-strong);
+}
+
+/* ─── Dot Grid Background Pattern ──────────────────────────────── */
+
+.dot-grid {
+  background-image: radial-gradient(circle, var(--na-border-faint) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ─── Selection ────────────────────────────────────────────────── */
+
+::selection {
+  background-color: rgba(var(--na-accent-bright-rgb), 0.2);
+  color: var(--na-text-primary);
+}
+
+/* ─── Focus Ring ───────────────────────────────────────────────── */
+
+*:focus-visible {
+  outline: 1px solid var(--na-accent-bright);
+  outline-offset: 1px;
+}
+
+/* ─── Links ────────────────────────────────────────────────────── */
+
+a {
+  color: var(--na-accent-bright);
+  text-decoration: none;
+  transition: color 0.1s ease;
+}
+
+a:hover {
+  color: var(--na-accent-default);
+}
+
+/* ─── Code ─────────────────────────────────────────────────────── */
+
+code, pre {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ─── Utility: Data Flash ──────────────────────────────────────── */
+
+.data-flash {
+  animation: data-flash 0.3s ease-out;
+}
+
+@keyframes data-flash {
+  0% { background-color: rgba(var(--na-accent-bright-rgb), 0.15); }
+  100% { background-color: transparent; }
+}
+
+/* ─── Utility: Shimmer Loading ─────────────────────────────────── */
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--na-surface) 0%,
+    var(--na-overlay) 50%,
+    var(--na-surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
