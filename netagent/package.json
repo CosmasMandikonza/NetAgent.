@@ -1,0 +1,33 @@
+{
+  "name": "netagent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NetAgent — Autonomous Service Quality Network for Kite AI",
+  "workspaces": [
+    "packages/*",
+    "packages/services/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n contracts,probe,extract,factcheck,registry,dashboard -c cyan,magenta,green,yellow,blue,white \"npm run dev:contracts\" \"npm run dev:probe\" \"npm run dev:extract\" \"npm run dev:factcheck\" \"npm run dev:registry\" \"npm run dev:dashboard\"",
+    "dev:contracts": "echo 'Contracts: run compile/test/deploy manually'",
+    "dev:probe": "cd packages/probe-agent && python main.py",
+    "dev:extract": "cd packages/services/data-extract && npm run dev",
+    "dev:factcheck": "cd packages/services/fact-check && npm run dev",
+    "dev:registry": "cd packages/registry-api && npm run dev",
+    "dev:dashboard": "cd packages/dashboard && npm run dev",
+    "build": "npm run build:contracts && npm run build:extract && npm run build:factcheck && npm run build:registry && npm run build:dashboard",
+    "build:contracts": "cd packages/contracts && npm run compile",
+    "build:extract": "cd packages/services/data-extract && npm run build",
+    "build:factcheck": "cd packages/services/fact-check && npm run build",
+    "build:registry": "cd packages/registry-api && npm run build",
+    "build:dashboard": "cd packages/dashboard && npm run build",
+    "compile": "cd packages/contracts && npm run compile",
+    "test": "cd packages/contracts && npm run test",
+    "deploy:contract": "cd packages/contracts && npx hardhat run scripts/deploy.ts --network kite-testnet",
+    "clean": "rm -rf packages/*/node_modules packages/*/dist packages/*/.next packages/contracts/artifacts packages/contracts/cache packages/contracts/typechain-types"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "dotenv-cli": "^7.4.2"
+  }
+}
