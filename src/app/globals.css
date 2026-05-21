@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* NetAgent custom colors */
+  --color-na-base: #0B0B0D;
+  --color-na-elevated: #111116;
+  --color-na-surface: #16161C;
+  --color-na-overlay: #1C1C25;
+  --color-na-subtle: #1E1E28;
+  --color-na-border-faint: #1A1A24;
+  --color-na-border-default: #262636;
+  --color-na-border-strong: #363650;
+  --color-na-text-primary: #F0F0F6;
+  --color-na-text-secondary: #8080A0;
+  --color-na-text-muted: #404060;
+  --color-na-text-code: #A8E6CF;
+  --color-na-accent-bright: #22D3EE;
+  --color-na-accent-default: #0891B2;
+  --color-na-accent-dim: #164E63;
+  --color-na-accent-glow: rgba(34,211,238,0.15);
+  --color-na-status-online: #10B981;
+  --color-na-status-warn: #F59E0B;
+  --color-na-status-offline: #F43F5E;
+  --color-na-status-pending: #8B5CF6;
+
+  /* Animations */
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.4,0,0.6,1) infinite;
+  --animate-slide-in: slide-in 0.2s ease-out;
+  --animate-fade-in: fade-in 0.15s ease-out;
+}
+
+@keyframes pulse-ring {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.05); }
+}
+
+@keyframes slide-in {
+  from { transform: translateY(-4px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+:root {
+  --radius: 0.625rem;
+  /* Dark theme enforced — NetAgent is always dark */
+  --background: #0B0B0D;
+  --foreground: #F0F0F6;
+  --card: #16161C;
+  --card-foreground: #F0F0F6;
+  --popover: #1C1C25;
+  --popover-foreground: #F0F0F6;
+  --primary: #0891B2;
+  --primary-foreground: #F0F0F6;
+  --secondary: #1E1E28;
+  --secondary-foreground: #F0F0F6;
+  --muted: #16161C;
+  --muted-foreground: #8080A0;
+  --accent: #164E63;
+  --accent-foreground: #F0F0F6;
+  --destructive: #9F1239;
+  --border: #262636;
+  --input: #16161C;
+  --ring: rgba(34,211,238,0.5);
+  --chart-1: #22D3EE;
+  --chart-2: #10B981;
+  --chart-3: #8B5CF6;
+  --chart-4: #F59E0B;
+  --chart-5: #F43F5E;
+  --sidebar: #111116;
+  --sidebar-foreground: #F0F0F6;
+  --sidebar-primary: #22D3EE;
+  --sidebar-primary-foreground: #0B0B0D;
+  --sidebar-accent: #1E1E28;
+  --sidebar-accent-foreground: #F0F0F6;
+  --sidebar-border: #1A1A24;
+  --sidebar-ring: rgba(34,211,238,0.5);
+}
+
+.dark {
+  --background: #0B0B0D;
+  --foreground: #F0F0F6;
+  --card: #16161C;
+  --card-foreground: #F0F0F6;
+  --popover: #1C1C25;
+  --popover-foreground: #F0F0F6;
+  --primary: #0891B2;
+  --primary-foreground: #F0F0F6;
+  --secondary: #1E1E28;
+  --secondary-foreground: #F0F0F6;
+  --muted: #16161C;
+  --muted-foreground: #8080A0;
+  --accent: #164E63;
+  --accent-foreground: #F0F0F6;
+  --destructive: #9F1239;
+  --border: #262636;
+  --input: #16161C;
+  --ring: rgba(34,211,238,0.5);
+  --chart-1: #22D3EE;
+  --chart-2: #10B981;
+  --chart-3: #8B5CF6;
+  --chart-4: #F59E0B;
+  --chart-5: #F43F5E;
+  --sidebar: #111116;
+  --sidebar-foreground: #F0F0F6;
+  --sidebar-primary: #22D3EE;
+  --sidebar-primary-foreground: #0B0B0D;
+  --sidebar-accent: #1E1E28;
+  --sidebar-accent-foreground: #F0F0F6;
+  --sidebar-border: #1A1A24;
+  --sidebar-ring: rgba(34,211,238,0.5);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-na-base text-na-text-primary;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  ::selection {
+    background: rgba(34,211,238,0.3);
+    color: #F0F0F6;
+  }
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0B0B0D;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #262636;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #363650;
+  }
+}
