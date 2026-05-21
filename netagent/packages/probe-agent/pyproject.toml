@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "netagent-probe"
+version = "1.0.0"
+description = "Autonomous probe agent for NetAgent service quality monitoring on Kite AI testnet"
+requires-python = ">=3.11"
+dependencies = [
+    "web3>=6.0.0",
+    "aiohttp>=3.9.0",
+    "python-dotenv>=1.0.0",
+    "eth-account>=0.11.0",
+    "backoff>=2.2.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+netagent-probe = "src.probe_loop:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
