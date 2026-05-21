@@ -1,0 +1,144 @@
+version: "3.9"
+
+# ─── NetAgent — Autonomous Service Quality Network ────────────────────────────
+# docker-compose up -d             → start all services
+# docker-compose up -d data-extract fact-check  → start just the x402 services
+# docker-compose logs -f probe-agent            → follow probe agent output
+# ──────────────────────────────────────────────────────────────────────────────
+
+services:
+  # ─── Data Extract Service (x402-paid) ──────────────────────────────────────
+  data-extract:
+    build:
+      context: ./packages/services/data-extract
+      dockerfile: Dockerfile
+    ports:
+      - "${DATA_EXTRACT_PORT:-3001}:3001"
+    environment:
+      - PORT=3001
+      - DATA_EXTRACT_WALLET=${DATA_EXTRACT_WALLET}
+      - DATA_EXTRACT_PRIVATE_KEY=${DATA_EXTRACT_PRIVATE_KEY}
+      - DATA_EXTRACT_PRICE=${DATA_EXTRACT_PRICE:-10000000000000000}
+      - KITE_RPC_URL=${KITE_RPC_URL:-https://rpc-testnet.gokite.ai}
+      - KITE_CHAIN_ID=${KITE_CHAIN_ID:-2368}
+      - KXUSD_ADDRESS=${KXUSD_ADDRESS:-0x1b7425d288ea676FCBc65c29711fccF0B6D5c293}
+      - REPUTATION_CONTRACT_ADDRESS=${REPUTATION_CONTRACT_ADDRESS}
+      - PIEVERSE_FACILITATOR_URL=${PIEVERSE_FACILITATOR_URL:-https://x402.pieverse.io}
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/health', r => { r.statusCode === 200 ? process.exit(0) : process.exit(1) }).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # ─── Fact Check Service (x402-paid) ────────────────────────────────────────
+  fact-check:
+    build:
+      context: ./packages/services/fact-check
+      dockerfile: Dockerfile
+    ports:
+      - "${FACT_CHECK_PORT:-3002}:3002"
+    environment:
+      - PORT=3002
+      - FACT_CHECK_WALLET=${FACT_CHECK_WALLET}
+      - FACT_CHECK_PRIVATE_KEY=${FACT_CHECK_PRIVATE_KEY}
+      - FACT_CHECK_PRICE=${FACT_CHECK_PRICE:-5000000000000000}
+      - KITE_RPC_URL=${KITE_RPC_URL:-https://rpc-testnet.gokite.ai}
+      - KITE_CHAIN_ID=${KITE_CHAIN_ID:-2368}
+      - KXUSD_ADDRESS=${KXUSD_ADDRESS:-0x1b7425d288ea676FCBc65c29711fccF0B6D5c293}
+      - REPUTATION_CONTRACT_ADDRESS=${REPUTATION_CONTRACT_ADDRESS}
+      - PIEVERSE_FACILITATOR_URL=${PIEVERSE_FACILITATOR_URL:-https://x402.pieverse.io}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3002/health', r => { r.statusCode === 200 ? process.exit(0) : process.exit(1) }).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # ─── Registry API (x402-paid premium endpoints) ────────────────────────────
+  registry-api:
+    build:
+      context: ./packages/registry-api
+      dockerfile: Dockerfile
+    ports:
+      - "${REGISTRY_API_PORT:-3003}:3003"
+    environment:
+      - PORT=3003
+      - REGISTRY_WALLET=${REGISTRY_WALLET}
+      - REGISTRY_RECOMMEND_PRICE=${REGISTRY_RECOMMEND_PRICE:-1000000000000000}
+      - REGISTRY_REPORT_PRICE=${REGISTRY_REPORT_PRICE:-2000000000000000}
+      - PIEVERSE_FACILITATOR_URL=${PIEVERSE_FACILITATOR_URL:-https://x402.pieverse.io}
+      - KITE_CHAIN_ID=${KITE_CHAIN_ID:-2368}
+      - KXUSD_ADDRESS=${KXUSD_ADDRESS:-0x1b7425d288ea676FCBc65c29711fccF0B6D5c293}
+      - REPUTATION_CONTRACT_ADDRESS=${REPUTATION_CONTRACT_ADDRESS}
+      - KITE_RPC_URL=${KITE_RPC_URL:-https://rpc-testnet.gokite.ai}
+    depends_on:
+      data-extract:
+        condition: service_healthy
+      fact-check:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ─── Consumer Agent (task orchestration) ───────────────────────────────────
+  consumer-agent:
+    build:
+      context: ./packages/consumer-agent
+      dockerfile: Dockerfile
+    ports:
+      - "${CONSUMER_AGENT_PORT:-3004}:3004"
+    environment:
+      - PORT=3004
+      - KITE_RPC_URL=${KITE_RPC_URL:-https://rpc-testnet.gokite.ai}
+      - CONSUMER_PRIVATE_KEY=${CONSUMER_PRIVATE_KEY}
+      - REGISTRY_URL=http://registry-api:3003
+      - DATA_EXTRACT_URL=http://data-extract:3001
+      - FACT_CHECK_URL=http://fact-check:3002
+      - KITE_CHAIN_ID=${KITE_CHAIN_ID:-2368}
+      - KXUSD_ADDRESS=${KXUSD_ADDRESS:-0x1b7425d288ea676FCBc65c29711fccF0B6D5c293}
+      - REPUTATION_CONTRACT_ADDRESS=${REPUTATION_CONTRACT_ADDRESS}
+      - PIEVERSE_FACILITATOR_URL=${PIEVERSE_FACILITATOR_URL:-https://x402.pieverse.io}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    depends_on:
+      - registry-api
+    restart: unless-stopped
+
+  # ─── Probe Agent (autonomous quality monitoring) ───────────────────────────
+  probe-agent:
+    build:
+      context: ./packages/probe-agent
+      dockerfile: Dockerfile
+    environment:
+      - KITE_RPC_URL=${KITE_RPC_URL:-https://rpc-testnet.gokite.ai}
+      - PROBE_PRIVATE_KEY=${PROBE_AGENT_PRIVATE_KEY}
+      - REPUTATION_CONTRACT_ADDRESS=${REPUTATION_CONTRACT_ADDRESS}
+      - PROBE_INTERVAL_SECONDS=${PROBE_INTERVAL_SECONDS:-60}
+      - MAX_CONCURRENT_PROBES=${MAX_CONCURRENT_PROBES:-3}
+      - KITE_CHAIN_ID=${KITE_CHAIN_ID:-2368}
+      - KXUSD_ADDRESS=${KXUSD_ADDRESS:-0x1b7425d288ea676FCBc65c29711fccF0B6D5c293}
+      - PIEVERSE_FACILITATOR_URL=${PIEVERSE_FACILITATOR_URL:-https://x402.pieverse.io}
+      - SERVICE_CONFIGS=${SERVICE_CONFIGS}
+    depends_on:
+      data-extract:
+        condition: service_healthy
+      fact-check:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ─── Dashboard (Next.js monitoring UI) ─────────────────────────────────────
+  dashboard:
+    build:
+      context: ./packages/dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "${DASHBOARD_PORT:-3099}:3099"
+    environment:
+      - NEXT_PUBLIC_REGISTRY_URL=http://registry-api:3003
+      - NEXT_PUBLIC_CONSUMER_AGENT_URL=http://consumer-agent:3004
+      - NEXT_PUBLIC_KITE_EXPLORER_URL=${KITE_EXPLORER_URL:-https://testnet.kitescan.ai}
+      - NEXT_PUBLIC_REPUTATION_CONTRACT=${REPUTATION_CONTRACT_ADDRESS}
+    depends_on:
+      - registry-api
+    restart: unless-stopped
