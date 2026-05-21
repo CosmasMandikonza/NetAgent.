@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "netagent-consumer"
+version = "1.0.0"
+description = "Autonomous consumer agent for NetAgent — demonstrates the full economic loop"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.29.0",
+    "aiohttp>=3.9.0",
+    "web3>=6.0.0",
+    "eth-account>=0.8.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.0.0",
+    "backoff>=2.2.0",
+]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.25.0"]
+
+[project.scripts]
+netagent-consumer = "src.api:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
